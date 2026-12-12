@@ -1,0 +1,18 @@
+# 开发与诊断残留（不上线）
+.agent-teams/
+_diag1017/
+_diag1017_hist_digest.md
+_hist_digest.md
+_research/
+_shot/
+_audit_verify*.py
+_audit_verify*.js
+console.log
+console2.log
+dom.html
+dom2.html
+dom3.html
+
+# Python
+__pycache__/
+*.pyc

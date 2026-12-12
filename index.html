@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="format-detection" content="telephone=no" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="description" content="车位摇号幸运数字推算：基于三只标的收盘价后两位的环形距离概率地形，纯前端本地计算。" />
+<title>车位摇号 · 幸运数字推算</title>
+<link rel="stylesheet" href="styles.css?v=6b414d4480" />
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===================== 顶栏 ===================== -->
+  <header class="topbar">
+    <div class="topbar-main">
+      <h1 class="brand">车位摇号 · 幸运数字</h1>
+      <span class="badge" id="statusBadge" data-tone="muted" aria-live="polite">初始化…</span>
+    </div>
+    <div class="topbar-meta">
+      <span class="meta" id="metaSource">数据源：—</span>
+      <span class="meta" id="metaQuoteTime">行情时间：—</span>
+      <span class="meta" id="metaCountdown">距收盘：—</span>
+      <span class="meta" id="metaClock">北京时间：—</span>
+    </div>
+  </header>
+
+  <!-- ===================== 提示横幅 ===================== -->
+  <div class="banners">
+    <div class="banner banner-warn" id="bannerModel" hidden></div>
+    <div class="banner banner-warn" id="bannerDegraded" hidden></div>
+    <div class="banner banner-bad" id="bannerDelayed" hidden></div>
+    <div class="banner banner-bad" id="bannerMismatch" hidden></div>
+    <div class="banner banner-bad" id="bannerHalt" hidden></div>
+    <div class="banner banner-info" id="bannerSession" hidden></div>
+  </div>
+
+  <main class="main">
+
+    <!-- ============ ① 推荐号码卡 ============ -->
+    <section class="card hero" aria-labelledby="heroTitle">
+      <div class="card-head">
+        <h2 class="card-title" id="heroTitle"><span class="idx">①</span>推荐号码</h2>
+        <span class="tag tag-frozen" id="heroFrozen" hidden>已冻结</span>
+      </div>
+
+      <div class="hero-number" id="heroNumber">------</div>
+      <p class="hero-sub" id="heroSub">正在加载模型…</p>
+
+      <div class="hero-stats">
+        <div class="stat">
+          <span class="stat-label">回测实测命中率</span>
+          <span class="stat-value" id="heroHit">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">随机基准</span>
+          <span class="stat-value" id="heroBase">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">实测提升</span>
+          <span class="stat-value stat-accent" id="heroLift">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">显著性</span>
+          <span class="stat-value" id="heroBacktest">—</span>
+        </div>
+      </div>
+
+      <p class="hero-note" id="heroNote"></p>
+      <p class="hero-warn" id="heroWarn" hidden></p>
+
+      <div class="hero-actions">
+        <button class="btn btn-primary" id="btnCopyHero" type="button">复制推荐号</button>
+        <button class="btn btn-ghost" id="btnSelfCheck" type="button">运行内置自检</button>
+      </div>
+      <div class="selfcheck" id="selfCheckBox" hidden></div>
+    </section>
+
+    <!-- ============ ② 实时三股 → 实时因子 ============ -->
+    <section class="card" aria-labelledby="liveTitle">
+      <div class="card-head">
+        <h2 class="card-title" id="liveTitle"><span class="idx">②</span>实时三股 → 实时因子</h2>
+        <span class="tag" id="liveSourceTag">—</span>
+      </div>
+
+      <div class="factor-box">
+        <div class="factor-label">当前因子（盘中会变）</div>
+        <div class="factor-value" id="liveFactor">------</div>
+        <div class="factor-note" id="liveFactorNote">等待行情…</div>
+      </div>
+
+      <table class="live-table">
+        <colgroup>
+          <col class="col-name" /><col class="col-price" /><col class="col-two" /><col class="col-state" />
+        </colgroup>
+        <thead>
+          <tr><th scope="col">股票</th><th scope="col">现价</th><th scope="col">两位</th><th scope="col">状态</th></tr>
+        </thead>
+        <tbody id="liveRows">
+          <tr><td colspan="4" class="muted">加载中…</td></tr>
+        </tbody>
+      </table>
+
+      <p class="hint" id="liveHint">因子规则：收盘价取后两位，十位 = 分、个位 = 角（互换）；不足两位补零，7.8 → “08”。</p>
+    </section>
+
+    <!-- ============ ③ 目标档位切换 ============ -->
+    <section class="card" aria-labelledby="tierTitle">
+      <div class="card-head">
+        <h2 class="card-title" id="tierTitle"><span class="idx">③</span>目标档位</h2>
+      </div>
+      <div class="tiers" id="tierButtons" role="group" aria-label="目标档位切换">
+        <button class="tier" type="button" data-rank="1000" aria-pressed="false">
+          <span class="tier-main">前 1000 名</span>
+          <span class="tier-sub tier-bad">1.26×（p=0.470）</span>
+        </button>
+        <button class="tier" type="button" data-rank="3000" aria-pressed="false">
+          <span class="tier-main">前 3000 名</span>
+          <span class="tier-sub tier-good">2.10×（p=0.023）</span>
+        </button>
+        <button class="tier" type="button" data-rank="6000" aria-pressed="false">
+          <span class="tier-main">前 6000 名</span>
+          <span class="tier-sub tier-good">1.68×（p=0.033）</span>
+        </button>
+        <button class="tier" type="button" data-rank="20000" aria-pressed="false">
+          <span class="tier-main">前 20000 名</span>
+          <span class="tier-sub tier-good">1.52×（p=0.003）</span>
+        </button>
+      </div>
+      <p class="tier-detail" id="tierDetail"></p>
+      <p class="tier-warn" id="tierWarn" hidden></p>
+    </section>
+
+    <!-- ============ ④ 概率地形 ============ -->
+    <section class="card" aria-labelledby="terrainTitle">
+      <div class="card-head">
+        <h2 class="card-title" id="terrainTitle"><span class="idx">④</span>概率地形</h2>
+        <span class="tag">100 万环形</span>
+      </div>
+      <div class="canvas-wrap" id="terrainWrap">
+        <canvas id="terrainCanvas" width="340" height="190" role="img"
+                aria-label="100 万号码环形上的窗口质量地形，蓝色为推荐区，黄色竖线为推荐号"></canvas>
+      </div>
+      <div class="legend">
+        <span class="lg"><i class="sw sw-bar"></i>窗口质量 W（格心近似）</span>
+        <span class="lg"><i class="sw sw-band"></i>推荐区</span>
+        <span class="lg"><i class="sw sw-line"></i>推荐号</span>
+        <span class="lg"><i class="sw sw-tick"></i>备选</span>
+      </div>
+      <p class="hint" id="terrainCaption">横轴 000000 → 999999（环形，两端相邻）；纵轴为各号码窗口内命中概率之和。</p>
+    </section>
+
+    <!-- ============ ⑤ 备选 8 个 ============ -->
+    <section class="card" aria-labelledby="altTitle">
+      <div class="card-head">
+        <h2 class="card-title" id="altTitle"><span class="idx">⑤</span>备选号码</h2>
+        <span class="tag">点击复制</span>
+      </div>
+      <div class="alts" id="altGrid"></div>
+      <p class="hint" id="altNote">备选与推荐号、以及彼此之间的环形距离 ≥ 10000，末位互不重复（0–7）。</p>
+    </section>
+
+    <!-- ============ ⑥ 诚实面板 ============ -->
+    <section class="card honest" aria-labelledby="honestTitle">
+      <div class="card-head">
+        <h2 class="card-title" id="honestTitle"><span class="idx">⑥</span>诚实面板 · 已知局限</h2>
+      </div>
+      <ul class="honest-core">
+        <li><b>不预测因子。</b>本工具不预测收盘价因子，只优化“在环形上靠近因子”这一件事。因子本身不可预测；实测提升幅度约 1.5–2×，不是「必中」。</li>
+        <li><b>信号会衰减。</b>“分位偏 0”的结构性优势正在减弱：海尔智家 P(分=0) 由 2022 年 20.0% 降至 2026 年 12.0%。</li>
+        <li><b>同号并列。</b>一万多人参与、每人只能选 1 个号，多人选到同一号会并列，直接抵消优势。</li>
+        <li><b>非投资建议。</b>纯统计工具，不构成任何投资、购车或决策依据；不涉及任何账号与个人信息。</li>
+      </ul>
+      <details class="honest-more">
+        <summary>更多说明（另外 3 条局限）</summary>
+        <ul>
+          <li><b>优势有限且已实测。</b>走查式回测（6 切点 × 792 测试日，可复现）：前 6000 名 <b>1.68×</b>（p=0.033）、前 20000 名 <b>1.52×</b>（p=0.003）、前 3000 名 <b>2.10×</b>（p=0.023），均达统计显著；前 1000 名 <b>1.26× 但 p=0.470</b>，<b>与随机无法区分</b>。不存在「周五特别准」：星期分桶卡方同质。</li>
+          <li><b>实测仅一股有效。</b>930 个交易日走查式消融：<b>去掉盈康生命后四档命中数逐位不变</b>（2/10/18/64），去掉海尔生物后为 2/11/18/62（差异 ±1，在噪声范围内）。结构性原因：K≥6000 时窗口宽 1201 格 > 1000 格，必然完整覆盖某个「海尔智家两位」块，块内形状不改变块选择。全部可测预测力来自<b>海尔智家的两位数</b>，另两股目前未带来可测量的增益。</li>
+          <li><b>数据源风险。</b>腾讯 / 东财偶发限流或跨域失败；停牌时因子无定义，届时页面会显式告警而非静默给出数字。</li>
+        </ul>
+      </details>
+      <p class="hint" id="honestYearly"></p>
+      <p class="hint" id="honestChecks"></p>
+    </section>
+
+    <!-- ============ ⑦ 历史因子与走势（FR-7） ============ -->
+    <section class="card" aria-labelledby="histTitle" id="histCard">
+      <div class="card-head">
+        <h2 class="card-title" id="histTitle"><span class="idx">⑦</span>历史因子与走势</h2>
+        <span class="tag" id="histTag">—</span>
+      </div>
+
+      <p class="hint" id="histStatus">正在加载历史数据…</p>
+
+      <div class="vtabs" id="histViewTabs" role="group" aria-label="走势视图切换">
+        <button class="vtab" type="button" data-view="trace" aria-pressed="true">竖向走势</button>
+        <button class="vtab" type="button" data-view="compare" aria-pressed="false">分组对比</button>
+        <button class="vtab" type="button" data-view="heat" aria-pressed="false">日历热力</button>
+        <button class="vtab" type="button" data-view="cols" aria-pressed="false">位置六列</button>
+        <button class="vtab" type="button" data-view="price" aria-pressed="false">收盘价</button>
+      </div>
+
+      <div class="vtabs vtabs-range" id="histRangeTabs" role="group" aria-label="时间范围切换">
+        <button class="vtab" type="button" data-range="30" aria-pressed="true">近 1 个月</button>
+        <button class="vtab" type="button" data-range="60" aria-pressed="false">近 2 个月</button>
+        <button class="vtab" type="button" data-range="90" aria-pressed="false">近 90 日</button>
+        <button class="vtab" type="button" data-range="0" aria-pressed="false">全部</button>
+      </div>
+
+      <div class="canvas-wrap" id="histWrap">
+        <canvas id="histCanvas" width="340" height="260" role="img"
+                aria-label="历史因子走势图，随下方视图切换内容"></canvas>
+      </div>
+      <div class="legend" id="histLegend"></div>
+      <p class="hint" id="histCaption"></p>
+
+      <h3 class="sub-title">位置数字分布（近 90 日）</h3>
+      <p class="hint">每行 = 因子的一位（依次为：海尔智家·分、海尔智家·角、海尔生物·分、海尔生物·角、盈康生命·分、盈康生命·角）；数字为出现次数，括号内为当前遗漏天数（距上次出现已过多少个交易日，按全量历史计算）。</p>
+      <div class="dist-scroll">
+        <table class="dist-table" id="distTable"></table>
+      </div>
+
+      <div class="detail-head">
+        <h3 class="sub-title">历史明细</h3>
+        <button class="btn btn-ghost btn-small" id="btnHistCsv" type="button">导出 CSV</button>
+      </div>
+      <div class="dist-scroll">
+        <table class="dist-table detail-table" id="detailTable"></table>
+      </div>
+      <p class="hint" id="detailNote"></p>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p>纯前端单页 · 零构建 · 零第三方库 · 零数据上报</p>
+    <p class="dim">页面只向腾讯 / 东方财富的公开行情接口请求数据；历史因子数据与本页同源，不携带任何个人信息。</p>
+    <p class="dim" id="footerBuild"></p>
+  </footer>
+</div>
+<noscript>
+  <p style="padding:16px;color:#ffb020">本页需要启用 JavaScript 才能计算概率地形与推荐号。</p>
+</noscript>
+<script src="app.js?v=cf3f464587"></script>
+</body>
+</html>
