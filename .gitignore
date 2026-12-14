@@ -16,3 +16,13 @@ dom3.html
 # Python
 __pycache__/
 *.pyc
+
+# 临时测试与审查文件（不上线）
+_simtest_*
+_strat_*
+_review_*
+_adversarial_*
+_optimization_*
+_probe_hist.py
+_independent_review.md
+_site_review.md

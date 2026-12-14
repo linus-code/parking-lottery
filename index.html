@@ -114,19 +114,19 @@
       <div class="tiers" id="tierButtons" role="group" aria-label="目标档位切换">
         <button class="tier" type="button" data-rank="1000" aria-pressed="false">
           <span class="tier-main">前 1000 名</span>
-          <span class="tier-sub tier-bad">1.26×（p=0.470）</span>
+          <span class="tier-sub tier-bad">1.21×（p=0.492）</span>
         </button>
         <button class="tier" type="button" data-rank="3000" aria-pressed="false">
           <span class="tier-main">前 3000 名</span>
-          <span class="tier-sub tier-good">2.10×（p=0.023）</span>
+          <span class="tier-sub tier-good">2.02×（p=0.030）</span>
         </button>
         <button class="tier" type="button" data-rank="6000" aria-pressed="false">
           <span class="tier-main">前 6000 名</span>
-          <span class="tier-sub tier-good">1.68×（p=0.033）</span>
+          <span class="tier-sub tier-good">1.61×（p=0.045）</span>
         </button>
         <button class="tier" type="button" data-rank="20000" aria-pressed="false">
           <span class="tier-main">前 20000 名</span>
-          <span class="tier-sub tier-good">1.52×（p=0.003）</span>
+          <span class="tier-sub tier-good">1.48×（p=0.005）</span>
         </button>
       </div>
       <p class="tier-detail" id="tierDetail"></p>
@@ -168,16 +168,17 @@
         <h2 class="card-title" id="honestTitle"><span class="idx">⑥</span>诚实面板 · 已知局限</h2>
       </div>
       <ul class="honest-core">
-        <li><b>不预测因子。</b>本工具不预测收盘价因子，只优化“在环形上靠近因子”这一件事。因子本身不可预测；实测提升幅度约 1.5–2×，不是「必中」。</li>
-        <li><b>信号会衰减。</b>“分位偏 0”的结构性优势正在减弱：海尔智家 P(分=0) 由 2022 年 20.0% 降至 2026 年 12.0%。</li>
+        <li><b>2025 年以来预测力已消失。</b>回测全期（827 天，2023-07 起）确实显著，但分段时间显示：2023-07~2024-12 模型有效（top6000 lift 1.86×），<b>2025-01 起的 468 天里四档均不再达统计显著</b>（top6000 lift 1.42×、p=0.20；top3000 lift 2.14×、p=0.065；经多重比较校正后全部不显著）。页面上展示的全期数字是历史聚合值，不代表当前效果。</li>
+        <li><b>不预测因子。</b>本工具不预测收盘价因子，只优化"在环形上靠近因子"这一件事。因子本身不可预测；历史提升幅度约 1.5–2×，不是「必中」。</li>
+        <li><b>实测仅一股有效。</b>930 个交易日走查式消融：<b>去掉盈康生命后四档命中数逐位不变</b>（2/10/18/64），去掉海尔生物后为 2/11/18/62（差异 ±1，在噪声范围内）。全部可测预测力来自<b>海尔智家的两位数</b>，另两股未带来可测量的增益。</li>
         <li><b>同号并列。</b>一万多人参与、每人只能选 1 个号，多人选到同一号会并列，直接抵消优势。</li>
         <li><b>非投资建议。</b>纯统计工具，不构成任何投资、购车或决策依据；不涉及任何账号与个人信息。</li>
       </ul>
       <details class="honest-more">
         <summary>更多说明（另外 3 条局限）</summary>
         <ul>
-          <li><b>优势有限且已实测。</b>走查式回测（6 切点 × 792 测试日，可复现）：前 6000 名 <b>1.68×</b>（p=0.033）、前 20000 名 <b>1.52×</b>（p=0.003）、前 3000 名 <b>2.10×</b>（p=0.023），均达统计显著；前 1000 名 <b>1.26× 但 p=0.470</b>，<b>与随机无法区分</b>。不存在「周五特别准」：星期分桶卡方同质。</li>
-          <li><b>实测仅一股有效。</b>930 个交易日走查式消融：<b>去掉盈康生命后四档命中数逐位不变</b>（2/10/18/64），去掉海尔生物后为 2/11/18/62（差异 ±1，在噪声范围内）。结构性原因：K≥6000 时窗口宽 1201 格 > 1000 格，必然完整覆盖某个「海尔智家两位」块，块内形状不改变块选择。全部可测预测力来自<b>海尔智家的两位数</b>，另两股目前未带来可测量的增益。</li>
+          <li><b>优势有限且已实测。</b>走查式回测（6 切点 × 827 测试日，2023-07 起全期聚合，可复现）：前 6000 名 <b>1.61×</b>（p=0.045）、前 20000 名 <b>1.48×</b>（p=0.005）、前 3000 名 <b>2.02×</b>（p=0.030），均达统计显著；前 1000 名 <b>1.21× 但 p=0.492</b>，<b>与随机无法区分</b>。注意上述为全期数字；2025 年起分段时间已不再显著（见上方第一条）。不存在「周五特别准」：星期分桶卡方同质。</li>
+          <li><b>信号在衰减。</b>"分位偏 0"的结构性优势正在减弱：海尔智家 P(分=0) 由 2022 年 17.9% 降至 2026 年 13.5%。</li>
           <li><b>数据源风险。</b>腾讯 / 东财偶发限流或跨域失败；停牌时因子无定义，届时页面会显式告警而非静默给出数字。</li>
         </ul>
       </details>
@@ -243,6 +244,6 @@
 <noscript>
   <p style="padding:16px;color:#ffb020">本页需要启用 JavaScript 才能计算概率地形与推荐号。</p>
 </noscript>
-<script src="app.js?v=cf3f464587"></script>
+<script src="app.js?v=662e8e7f79"></script>
 </body>
 </html>

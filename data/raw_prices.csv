@@ -1,5 +1,4 @@
 date,key,close
-2021-12-29,haier_smart,29.25
 2021-12-30,haier_smart,29.68
 2021-12-31,haier_smart,29.89
 2022-01-04,haier_smart,29.40
@@ -1199,7 +1198,7 @@ date,key,close
 2026-12-09,haier_smart,22.63
 2026-12-10,haier_smart,22.65
 2026-12-11,haier_smart,23.86
-2021-12-15,haier_bio,92.86
+2026-12-14,haier_smart,23.67
 2021-12-16,haier_bio,89.83
 2021-12-17,haier_bio,87.29
 2021-12-20,haier_bio,88.25
@@ -2399,7 +2398,7 @@ date,key,close
 2026-12-09,haier_bio,31.98
 2026-12-10,haier_bio,32.62
 2026-12-11,haier_bio,32.54
-2021-12-29,yingkang,14.30
+2026-12-14,haier_bio,32.50
 2021-12-30,yingkang,14.20
 2021-12-31,yingkang,14.12
 2022-01-04,yingkang,14.85
@@ -3599,3 +3598,4 @@ date,key,close
 2026-12-09,yingkang,6.68
 2026-12-10,yingkang,6.82
 2026-12-11,yingkang,6.82
+2026-12-14,yingkang,6.85

@@ -50,17 +50,17 @@
   var DEFAULT_TIER = 6000;
 
   // 实测回测结论（model.json 缺失时的兜底；数值与 scripts/build_model.py 的
-  // self_backtest 快照一致：6 切点 × 792 测试日，可复现）。字段含显著性，
-  // 因为「lift 高但 p 大」不得标 effective（否则等于给用户假信心）。
+  // self_backtest 快照一致：6 切点 × 827 测试日，2023-07 起全期聚合，可复现）。
+  // 注意：2025 年起分段时间已不再达统计显著，详见诚实面板。
   var TIER_FALLBACK = {
-    1000:  { hit: 0.002525, base: 0.001999, lift: 1.26, verdict: 'neutral',
-             hits: 2,  n: 792, p: 0.4698, ciLow: 0.000693, ciHigh: 0.009160 },
-    3000:  { hit: 0.012626, base: 0.005999, lift: 2.10, verdict: 'effective',
-             hits: 10, n: 792, p: 0.0233, ciLow: 0.006872, ciHigh: 0.023085 },
-    6000:  { hit: 0.020202, base: 0.011999, lift: 1.68, verdict: 'effective',
-             hits: 16, n: 792, p: 0.0327, ciLow: 0.012473, ciHigh: 0.032563 },
-    20000: { hit: 0.060606, base: 0.039999, lift: 1.52, verdict: 'effective',
-             hits: 48, n: 792, p: 0.0034, ciLow: 0.046014, ciHigh: 0.079440 }
+    1000:  { hit: 0.002418, base: 0.001999, lift: 1.21, verdict: 'neutral',
+             hits: 2,  n: 827, p: 0.4923, ciLow: 0.000663, ciHigh: 0.008775 },
+    3000:  { hit: 0.012092, base: 0.005999, lift: 2.02, verdict: 'effective',
+             hits: 10, n: 827, p: 0.0300, ciLow: 0.006581, ciHigh: 0.022115 },
+    6000:  { hit: 0.019347, base: 0.011999, lift: 1.61, verdict: 'effective',
+             hits: 16, n: 827, p: 0.0451, ciLow: 0.011943, ciHigh: 0.031196 },
+    20000: { hit: 0.059250, base: 0.039999, lift: 1.48, verdict: 'effective',
+             hits: 49, n: 827, p: 0.0048, ciLow: 0.045106, ciHigh: 0.077471 }
   };
 
   // 顶栏状态
@@ -1043,8 +1043,8 @@
     }
 
     var note = '回测实测：' + (bt ? bt.hits + '/' + bt.n : '—') +
-      ' 个样本外交易日命中，任何人用同一份历史数据都能复现；' +
-      '随机基准为精确式 (2K+1)/10⁶。' +
+      ' 个样本外交易日命中（2023-07 起全期聚合，2025 年起分段时间已不再显著）；' +
+      '任何人用同一份历史数据都能复现；随机基准为精确式 (2K+1)/10⁶。' +
       '另有「模型自称窗口命中率」' + pct(v.hit, 4) + '（格心近似、样本内）' +
       '对应 ' + fixed(v.lift, 2) + '×，不作为对外结论。';
     $('heroNote').innerHTML = note;
@@ -1475,7 +1475,7 @@
         }
       }
       yearlyEl.innerHTML = parts.length
-        ? '海尔智家 P(分=0) 逐年：' + parts.join(' → ') + '（信号在衰减）'
+        ? '海尔智家 P(分=0) 逐年：' + parts.join(' → ') + '（信号在衰减，2025 年起预测力已与随机无统计差异）'
         : '';
     } else {
       yearlyEl.textContent = '';

@@ -1,37 +1,13 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-12-12T10:02:21+08:00",
+  "generated_at": "2026-12-15T02:19:18+08:00",
   "generator": "scripts/build_model.py",
   "range": {
-    "start": "2021-12-29",
-    "end": "2026-12-11",
+    "start": "2021-12-30",
+    "end": "2026-12-14",
     "days": 1190
   },
   "rows": [
-    {
-      "date": "2021-12-29",
-      "close": {
-        "haier_smart": "29.25",
-        "haier_bio": "88.30",
-        "yingkang": "14.30"
-      },
-      "two": {
-        "haier_smart": "52",
-        "haier_bio": "03",
-        "yingkang": "03"
-      },
-      "fen": {
-        "haier_smart": 5,
-        "haier_bio": 0,
-        "yingkang": 0
-      },
-      "jiao": {
-        "haier_smart": 2,
-        "haier_bio": 3,
-        "yingkang": 3
-      },
-      "factor": "520303"
-    },
     {
       "date": "2021-12-30",
       "close": {
@@ -28567,6 +28543,30 @@
         "yingkang": 8
       },
       "factor": "684528"
+    },
+    {
+      "date": "2026-12-14",
+      "close": {
+        "haier_smart": "23.67",
+        "haier_bio": "32.50",
+        "yingkang": "6.85"
+      },
+      "two": {
+        "haier_smart": "76",
+        "haier_bio": "05",
+        "yingkang": "58"
+      },
+      "fen": {
+        "haier_smart": 7,
+        "haier_bio": 0,
+        "yingkang": 5
+      },
+      "jiao": {
+        "haier_smart": 6,
+        "haier_bio": 5,
+        "yingkang": 8
+      },
+      "factor": "760558"
     }
   ]
 }
